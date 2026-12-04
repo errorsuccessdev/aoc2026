@@ -2,15 +2,26 @@ package aoc2026
 
 import "core:fmt"
 import "core:os"
+import "core:slice"
 
-rotate :: proc(path: ^[6]u8)
+// Part 2 solution
+rearrange :: proc(input: []byte) -> ([]u8, int)
 {
-    first := path[0]
-    for i in 1..<len(path)
+    values := "rvbgyo"
+    output := make([]u8, len(input))
+    outputIndex := 0
+    for v in 0..<len(values)
     {
-        path[i - 1] = path[i]
+        for i in 0..<len(input)
+        {
+            if input[i] == values[v]
+            {
+                output[outputIndex] = values[v]
+                outputIndex += 1
+            }
+        }
     }
-    path[len(path)-1] = first
+    return output, len(output)
 }
 
 main :: proc()
@@ -25,10 +36,12 @@ main :: proc()
     len, readErr := os.read(file, data[:])
     assert(readErr == os.ERROR_NONE)
 
+    instructions, ilen := rearrange(data[:len])
+
     totalDistance := 0
-    for i in 0..<len
+    for i in 0..<ilen
     {
-        instruction := data[i]
+        instruction := instructions[i]
         distance := 0
         //fmt.println(string(path[:]))
         for waypoint in path
@@ -39,10 +52,7 @@ main :: proc()
                 break
             }
         }
-        for d in 0..<distance
-        {
-            rotate(&path)
-        }
+        slice.rotate_left(path[:], distance)
         //fmt.printfln("For instruction %c took %d steps", instruction, distance)
         totalDistance += distance
     }

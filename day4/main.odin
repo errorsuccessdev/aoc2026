@@ -29,24 +29,20 @@ main :: proc()
     data, readErr := os.read_entire_file("barcodes.txt", context.allocator)
     assert(readErr == os.ERROR_NONE)
     input := strings.clone_from_bytes(data)
+    str, _ := strings.remove_all(input, "\r\n")
 
-    total := 0
-    for str in strings.split_lines_iterator(&input)
+    n := 0
+    nMatching: for
     {
-        n := 0
-        nMatching: for
+        n += 1
+        for i in 0..<n
         {
-            n += 1
-            for i in 0..<n
+            if !checkEveryNChars(str, i, n)
             {
-                if !checkEveryNChars(str, i, n)
-                {
-                    continue nMatching
-                }
+                continue nMatching
             }
-            break
         }
-        total += n
+        break
     }
-    fmt.printfln("Total length of codes needed is %d", total)
+    fmt.printfln("Total length of codes needed is %d", n)
 }

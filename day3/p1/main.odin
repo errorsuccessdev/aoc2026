@@ -9,7 +9,7 @@ array: string
 
 main :: proc()
 {
-    data, readErr := os.read_entire_file("forest.txt", context.allocator)
+    data, readErr := os.read_entire_file("../forest.txt", context.allocator)
     assert(readErr == os.ERROR_NONE)
     input := strings.clone_from_bytes(data)
 
